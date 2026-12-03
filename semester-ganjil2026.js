@@ -1,6 +1,6 @@
 /* Urutan pertemuan mengikuti RPS Audit SI dengan TABK yang diberikan dosen. */
 const GANJIL_2026 = [
-  {num:1,topic:'Konsep Audit SI dan Tata Kelola TI',slides:[L('Slides/ganjil2026/01-it-governance.html','01 – IT Governance: Concept',I.file)],praktikum:[T('Studi kasus tata kelola TI di BPK RI')],lain:[L('Externals/COBIT_2019_Framework_Introduction.pdf','COBIT 2019 Framework',I.file)]},
+  {num:1,topic:'Konsep Audit SI dan Tata Kelola TI',slides:[L('https://github.com/irfanradarma/Audit-SI/raw/main/Slides/ganjil2026/01%20-%20IT%20Governance%20Concept.pptx','01 – IT Governance: Concept',I.file)],praktikum:[T('Studi kasus tata kelola TI di BPK RI')],lain:[L('Externals/COBIT_2019_Framework_Introduction.pdf','COBIT 2019 Framework',I.file)]},
   {num:2,topic:'Proses dan Program Audit Tata Kelola SI',slides:[],praktikum:[T('Goals cascade dan design factors: studi kasus PT XYZ')],lain:[L('Slides/2026/02%20-%20IT%20Governance%20Audit.pptx','Referensi: IT Governance Audit',I.file)]},
   {num:3,topic:'Audit Perolehan, Pengembangan dan Implementasi SI',slides:[],praktikum:[T('Studi kasus automated baggage handling Denver International Airport')],lain:[L('Slides/2026/03%20-%20IS%20Acquisition%20%26%20Development.pptx','Referensi: IS Acquisition & Development',I.file)]},
   {num:4,topic:'Praktik Kasus Audit Perolehan dan Implementasi SI',slides:[],praktikum:[T('Presentasi studi kasus Denver International Airport')],lain:[L('Slides/2026/04%20-%20IS%20Implementation.pptx','Referensi: IS Implementation',I.file)]},
