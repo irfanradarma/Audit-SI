@@ -17,3 +17,35 @@ const GANJIL_2026 = [
   {num:15,topic:'Kertas Kerja Elektronik dan Laporan Audit SI',slides:[],praktikum:[T('Penyusunan laporan audit dan kertas kerja elektronik dengan hyperlink')],lain:[L('Slides/15.%20Laporan%20Audit.pptx','Referensi: Laporan Audit',I.file)]},
   {num:16,exam:'UAS — Materi pertemuan 9–15'}
 ];
+
+// Reuse supplementary materials by topic, not by the old meeting number.
+// TABK meetings absent from Genap 2026 use the matching existing 2025 topic.
+const SUPPLEMENT_SOURCES = {
+  1: [GENAP_2026[0]],
+  2: [GENAP_2026[1]],
+  3: [GENAP_2026[2]],
+  4: [GENAP_2026[3], GENAP_2026[4]],
+  5: [GENAP_2026[8], GENAP_2026[9]],
+  6: [GENAP_2026[10]],
+  7: [GENAP_2026[11]],
+  9: [GANJIL_2025[8]],
+  10: [GANJIL_2025[9]],
+  11: [GANJIL_2025[10]],
+  12: [GANJIL_2025[11]],
+  13: [GANJIL_2025[12]],
+  14: [GENAP_2026[12], GENAP_2026[13]],
+  15: [GANJIL_2025[14]],
+};
+for (const meeting of GANJIL_2026) {
+  const sources = SUPPLEMENT_SOURCES[meeting.num];
+  if (!sources) continue;
+  for (const column of ['praktikum', 'lain']) {
+    const seen = new Set();
+    meeting[column] = sources.flatMap(source => source[column] || []).filter(item => {
+      const key = item.href || item.text;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+}
