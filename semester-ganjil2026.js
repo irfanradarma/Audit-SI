@@ -36,7 +36,14 @@ const SUPPLEMENT_SOURCES = {
   14: [GENAP_2026[12], GENAP_2026[13]],
   15: [GANJIL_2025[14]],
 };
+// Materials remain available in the source mapping for publication later.
+const PUBLISHED_SUPPLEMENT_MEETINGS = new Set([1]);
 for (const meeting of GANJIL_2026) {
+  if (!PUBLISHED_SUPPLEMENT_MEETINGS.has(meeting.num)) {
+    meeting.praktikum = [];
+    meeting.lain = [];
+    continue;
+  }
   const sources = SUPPLEMENT_SOURCES[meeting.num];
   if (!sources) continue;
   for (const column of ['praktikum', 'lain']) {
