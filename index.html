@@ -593,6 +593,7 @@ tr.detail-row { border-bottom: 1px solid var(--line); }
 .vo-box .viewer { opacity: 1; transform: none; }
 @media (max-width: 680px) { .vo-box { width: 96vw; } }
 </style>
+<link rel="stylesheet" href="portal-auth.css">
 </head>
 <body>
 
@@ -607,9 +608,10 @@ tr.detail-row { border-bottom: 1px solid var(--line); }
   </div>
   <div class="panel-body">
     <div class="panel-lbl">Pilih Semester</div>
-    <button class="sem-opt active" id="sopt-genap2026" onclick="switchSemester('genap2026')">
+    <button class="sem-opt active" id="sopt-ganjil2026" onclick="switchSemester('ganjil2026')"><span class="so-dot"></span><span class="so-text"><span class="so-name">Ganjil 2026</span><span class="so-meta">Aktif · Berjalan</span></span></button>
+    <button class="sem-opt" id="sopt-genap2026" onclick="switchSemester('genap2026')">
       <span class="so-dot"></span>
-      <span class="so-text"><span class="so-name">Genap 2026</span><span class="so-meta">Aktif · Berjalan</span></span>
+      <span class="so-text"><span class="so-name">Genap 2026</span><span class="so-meta">Arsip · Selesai</span></span>
     </button>
     <button class="sem-opt" id="sopt-ganjil2025" onclick="switchSemester('ganjil2025')">
       <span class="so-dot"></span>
@@ -633,8 +635,9 @@ tr.detail-row { border-bottom: 1px solid var(--line); }
       Audit SI <span class="brand-sep">/</span> <span class="brand-tag">PKN STAN</span>
     </a>
     <div class="topbar-spacer"></div>
+    <div class="account-area"><span id="portal-name" class="account-name" hidden></span><button id="portal-login" class="btn btn-ghost" type="button">Masuk</button><button id="portal-logout" class="btn btn-ghost" type="button" hidden>Keluar</button><span id="login-status" role="status"></span></div>
     <button class="sem-pill" onclick="openPanel()" aria-label="Ganti semester">
-      <span class="dot"></span><span id="pill-sem">Genap 2026</span>
+      <span class="dot"></span><span id="pill-sem">Ganjil 2026</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
     </button>
     <button class="icon-btn" onclick="toggleTheme()" aria-label="Ganti tema">
@@ -668,9 +671,9 @@ tr.detail-row { border-bottom: 1px solid var(--line); }
     </div>
 
     <div class="hero-actions reveal" style="animation-delay:.36s">
-      <a class="btn btn-accent" href="https://jurnal.irfanradarma.my.id" target="_blank">
+      <a id="hero-login" class="btn btn-accent" href="#login" onclick="event.preventDefault(); document.getElementById('portal-login').click()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        Jurnal Kelas
+        Masuk ke Portal
       </a>
       <a id="rps-link-main" class="btn btn-primary"
          href="https://github.com/irfanradarma/Audit-SI/raw/main/2026%20-%20RPS%20Audit%20Sistem%20Informasi.pdf" target="_blank">
@@ -708,7 +711,8 @@ tr.detail-row { border-bottom: 1px solid var(--line); }
 <!-- ─── MAIN ─── -->
 <main>
   <div class="container">
-    <div id="content-genap2026"></div>
+    <div id="content-ganjil2026"></div>
+    <div id="content-genap2026" style="display:none"></div>
     <div id="content-ganjil2025" style="display:none"></div>
   </div>
 </main>
@@ -719,7 +723,7 @@ tr.detail-row { border-bottom: 1px solid var(--line); }
     <span class="foot-r">
       <a id="last-updated" class="foot-link">Memuat pembaruan…</a>
       <span class="foot-dot">·</span>
-      <span class="pulse"></span><span id="foot-sem">Genap 2026</span>
+      <span class="pulse"></span><span id="foot-sem">Ganjil 2026</span>
     </span>
   </div>
 </footer>
@@ -868,10 +872,13 @@ const GENAP_2026 = [
   { num:16, exam:"UAS — Ujian Akhir Semester" }
 ];
 
-const DATASETS = { genap2026: GENAP_2026, ganjil2025: GANJIL_2025 };
+</script>
+<script src="semester-ganjil2026.js"></script>
+<script>
+const DATASETS = { ganjil2026: GANJIL_2026, genap2026: GENAP_2026, ganjil2025: GANJIL_2025 };
 
 /* ── STATE ── */
-const state = { semester: 'genap2026', query: '', type: 'all' };
+const state = { semester: 'ganjil2026', query: '', type: 'all' };
 
 /* ── SEARCH/FILTER UTILS ── */
 function norm(s){ return (s||'').toLowerCase(); }
@@ -1035,14 +1042,14 @@ document.addEventListener('keydown', e => {
 function switchSemester(code){
   state.semester = code; state.query=''; searchEl.value=''; document.getElementById('search-wrap').classList.remove('has-q'); state.type='all';
   document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.type==='all'));
-  document.getElementById('content-genap2026').style.display  = code==='genap2026'  ? '' : 'none';
-  document.getElementById('content-ganjil2025').style.display = code==='ganjil2025' ? '' : 'none';
-  document.getElementById('sopt-genap2026').classList.toggle('active', code==='genap2026');
-  document.getElementById('sopt-ganjil2025').classList.toggle('active', code==='ganjil2025');
-  const label = code==='genap2026' ? 'Genap 2026' : 'Ganjil 2025';
+  for(const key of Object.keys(DATASETS)){
+    document.getElementById('content-'+key).style.display = key===code ? '' : 'none';
+    document.getElementById('sopt-'+key).classList.toggle('active',key===code);
+  }
+  const label = {ganjil2026:'Ganjil 2026',genap2026:'Genap 2026',ganjil2025:'Ganjil 2025'}[code];
   document.getElementById('pill-sem').textContent = label;
   document.getElementById('foot-sem').textContent = label;
-  const rps = code==='genap2026'
+  const rps = code==='ganjil2026' ? 'rps-ganjil2026.html' : code==='genap2026'
     ? 'https://github.com/irfanradarma/Audit-SI/raw/main/2026%20-%20RPS%20Audit%20Sistem%20Informasi.pdf'
     : 'https://github.com/irfanradarma/Audit-SI/raw/main/ASP%20STR_2514926D_Audit%20Sistem%20Informasi.pdf';
   document.getElementById('rps-link').href = rps;
@@ -1091,8 +1098,7 @@ function toggleTheme(){ applyTheme(document.documentElement.getAttribute('data-t
 })();
 
 /* ── INIT ── */
-renderActive();
-updateCoverage();
+switchSemester('ganjil2026');
 
 /* ════════════════════════════════════════════════════════════════
    SLIDE / MATERIAL VIEWER
@@ -1111,7 +1117,7 @@ updateCoverage();
   };
 
   /* ---- classify + build embed URLs ---- */
-  const toRaw = h => h.replace('https://github.com/','https://raw.githubusercontent.com/').replace('/raw/','/');
+  const toRaw = h => new URL(h, location.href).href.replace('https://github.com/','https://raw.githubusercontent.com/').replace('/raw/','/');
   function fileKind(href){
     const u = href.toLowerCase().split(/[?#]/)[0];
     if(/\.(pptx?|docx?|xlsx?|xls)$/.test(u)) return 'office';
@@ -1122,6 +1128,7 @@ updateCoverage();
   const extOf = h => { const m = h.toLowerCase().split(/[?#]/)[0].match(/\.([a-z0-9]+)$/); return m ? m[1].toUpperCase() : ''; };
   const ytId = h => { const m = h.match(/(?:v=|youtu\.be\/)([\w-]{11})/); return m ? m[1] : null; };
   function embed(item){
+    if(item.href.startsWith('Slides/ganjil2026/') && item.href.endsWith('.html')) return {iframe: new URL(item.href,location.href).href};
     if(item.kind === 'office') return { iframe: 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(toRaw(item.href)) };
     if(item.kind === 'pdf')    return { iframe: 'https://docs.google.com/gview?embedded=true&url=' + encodeURIComponent(toRaw(item.href)) };
     if(item.kind === 'youtube'){ const id = ytId(item.href); return id ? { iframe: 'https://www.youtube.com/embed/' + id } : { card: true }; }
@@ -1275,5 +1282,7 @@ updateCoverage();
   });
 })();
 </script>
+<dialog id="login-dialog" aria-labelledby="login-title"><button id="auth-close" class="icon-btn auth-close" type="button" aria-label="Tutup login">×</button><h2 id="login-title">Masuk ke Portal</h2><p id="login-description">Gunakan NPM dan password akun Jurnal Anda.</p><form id="portal-login-form"><div id="npm-fields"><label for="portal-npm">NPM / ID</label><input id="portal-npm" inputmode="numeric" autocomplete="username" required maxlength="20"></div><div id="password-fields" hidden><label for="portal-password">Password</label><input id="portal-password" type="password" autocomplete="current-password"></div><div id="confirm-fields" hidden><label for="portal-confirm">Konfirmasi password</label><input id="portal-confirm" type="password" autocomplete="new-password"></div><p id="login-error" role="alert" aria-live="polite"></p><button class="btn btn-accent" id="auth-submit" type="submit">Lanjut</button><button class="btn btn-ghost" id="auth-back" type="button" hidden>Ganti NPM</button></form></dialog>
+<script type="module" src="portal-auth.js"></script>
 </body>
 </html>
