@@ -1,6 +1,6 @@
 import { createClient } from './vendor/supabase.js';
 import { authConfig } from './portal-auth-config.js';
-import { createAdminPortal } from './portal-admin.js?v=20261205';
+import { createAdminPortal } from './portal-admin.js?v=20261205-reminder';
 
 const client = createClient(authConfig.url, authConfig.anonKey, {
   auth:{storageKey:'audit-si-portal-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
@@ -10,7 +10,9 @@ const dialog=$('login-dialog'),form=$('portal-login-form');
 const adminPortal=createAdminPortal(client);
 let step='npm',busy=false,profileRequest=0;
 function message(text){$('login-error').textContent=text;}
-function setStep(next){step=next;$('npm-fields').hidden=next!=='npm';$('password-fields').hidden=next==='npm';$('confirm-fields').hidden=next!=='register';$('portal-npm').required=next==='npm';$('portal-password').required=next!=='npm';$('portal-confirm').required=next==='register';$('auth-back').hidden=next==='npm';$('auth-submit').textContent=next==='npm'?'Lanjut':next==='register'?'Buat akun':'Masuk';$('login-description').textContent=next==='register'?'NPM terdaftar. Buat password minimal 8 karakter.':next==='login'?`Masuk sebagai ${$('portal-npm').value.trim()}.`:'Gunakan NPM dan password akun Jurnal Anda.';message('');}
+const defaultSignup=document.createElement('button');defaultSignup.type='button';defaultSignup.id='auth-use-default';defaultSignup.className='btn btn-ghost';defaultSignup.textContent='Pakai password default';defaultSignup.hidden=true;form.append(defaultSignup);
+function setStep(next){step=next;$('npm-fields').hidden=next!=='npm';$('password-fields').hidden=next==='npm';$('confirm-fields').hidden=next!=='register';$('portal-npm').required=next==='npm';$('portal-password').required=next!=='npm';$('portal-confirm').required=next==='register';$('auth-back').hidden=next==='npm';defaultSignup.hidden=next!=='register';$('auth-submit').textContent=next==='npm'?'Lanjut':next==='register'?'Buat akun':'Masuk';$('login-description').textContent=next==='register'?'Buat password pribadi minimal 8 karakter, atau pilih Pakai password default (PKNstan2025!).':next==='login'?`Masuk sebagai ${$('portal-npm').value.trim()}.`:'Gunakan NPM dan password akun Jurnal Anda.';message('');}
+defaultSignup.onclick=()=>{if(busy||step!=='register')return;$('portal-password').value='PKNstan2025!';$('portal-confirm').value='PKNstan2025!';form.requestSubmit();};
 function reset(){form.reset();setStep('npm');}
 $('portal-login').addEventListener('click',()=>{reset();dialog.showModal();$('portal-npm').focus();});
 $('auth-close').addEventListener('click',()=>dialog.close());
@@ -50,7 +52,9 @@ async function showAccount(session){
   $('portal-name').textContent=profile.name||profile.npm||'Mahasiswa';
   $('portal-name').hidden=false;$('portal-login').hidden=true;$('portal-logout').hidden=false;
   $('hero-login').hidden=true;
-  adminPortal.setProfile(profile);
+  let sessionKey=session.user.id;
+  try{sessionKey=JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).session_id||sessionKey;}catch{}
+  adminPortal.setProfile(profile,sessionKey);
   if(dialog.open){dialog.close();reset();}
 }
 $('portal-logout').addEventListener('click',async()=>{
