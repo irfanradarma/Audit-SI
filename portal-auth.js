@@ -18,7 +18,7 @@ form.addEventListener('submit',async e=>{
   try{
     const npm=$('portal-npm').value.trim();
     if(step==='npm'){
-      if(!/^\d{4,20}$/.test(npm))throw new Error('Masukkan NPM atau ID numerik yang valid.');
+      if(!/^[A-Za-z0-9._-]{1,64}$/.test(npm))throw new Error('Masukkan NPM atau ID akun Jurnal yang valid.');
       const {data,error}=await client.rpc('npm_login_status',{p_npm:npm});if(error)throw error;
       if(data==='not_whitelisted')throw new Error('NPM belum terdaftar. Hubungi dosen untuk pendaftaran kelas.');
       if(!['registered','unregistered'].includes(data))throw new Error('Status akun belum dapat diperiksa. Silakan coba kembali.');
