@@ -59,3 +59,4 @@ for (const meeting of GANJIL_2026) {
 
 // Independent working copy for this semester; revisions must preserve the Genap archive.
 GANJIL_2026[1].slides = [L('https://github.com/irfanradarma/Audit-SI/raw/main/Slides/ganjil2026/02%20-%20IT%20Governance%20Audit.pptx?v=20261206-cobit7','02 – IT Governance Audit',I.file)];
+GANJIL_2026[1].lain.push(L('Externals/cobit-2019-core-model-explorer.html','COBIT 2019 Core Model — Interactive Explorer',I.link));
