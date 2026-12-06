@@ -57,5 +57,5 @@ for (const meeting of GANJIL_2026) {
   }
 }
 
-// Publish the exact prior-semester teaching deck, including its exercises and assignment.
-GANJIL_2026[1].slides = GENAP_2026[1].slides.map(item => ({...item}));
+// Independent working copy for this semester; revisions must preserve the Genap archive.
+GANJIL_2026[1].slides = [L('https://github.com/irfanradarma/Audit-SI/raw/main/Slides/ganjil2026/02%20-%20IT%20Governance%20Audit.pptx','02 – IT Governance Audit',I.file)];
