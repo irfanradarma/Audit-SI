@@ -37,7 +37,7 @@ const SUPPLEMENT_SOURCES = {
   15: [GANJIL_2025[14]],
 };
 // Materials remain available in the source mapping for publication later.
-const PUBLISHED_SUPPLEMENT_MEETINGS = new Set([1]);
+const PUBLISHED_SUPPLEMENT_MEETINGS = new Set([1, 2]);
 for (const meeting of GANJIL_2026) {
   if (!PUBLISHED_SUPPLEMENT_MEETINGS.has(meeting.num)) {
     meeting.praktikum = [];
@@ -56,3 +56,6 @@ for (const meeting of GANJIL_2026) {
     });
   }
 }
+
+// Publish the exact prior-semester teaching deck, including its exercises and assignment.
+GANJIL_2026[1].slides = GENAP_2026[1].slides.map(item => ({...item}));

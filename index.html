@@ -595,6 +595,7 @@ tr.detail-row { border-bottom: 1px solid var(--line); }
 </style>
 <link rel="stylesheet" href="portal-auth.css">
 <link rel="stylesheet" href="portal-admin.css?v=20261205-reminder">
+<link rel="stylesheet" href="portal-activity.css?v=20261206">
 </head>
 <body>
 
@@ -874,7 +875,7 @@ const GENAP_2026 = [
 ];
 
 </script>
-<script src="semester-ganjil2026.js"></script>
+<script src="semester-ganjil2026.js?v=20261206"></script>
 <script>
 const DATASETS = { ganjil2026: GANJIL_2026, genap2026: GENAP_2026, ganjil2025: GANJIL_2025 };
 
@@ -946,7 +947,7 @@ function renderDesktopTable(rows){
     <table class="course-table">
       <thead><tr><th>No</th><th class="col-topik">Topik</th><th class="col-bahan">Bahan Ajar</th><th class="col-prak">Praktikum</th><th class="col-lain">Lain-Lain</th></tr></thead>
       <tbody>${sec.rows.map((w,i) => w.exam
-        ? `<tr class="exam-row" style="animation-delay:${i*40}ms"><td class="num-cell">${w.num}</td><td colspan="4">${w.exam}</td></tr>`
+        ? `<tr data-week="${w.num}" class="exam-row" style="animation-delay:${i*40}ms"><td class="num-cell">${w.num}</td><td colspan="4">${w.exam}</td></tr>`
         : `<tr data-week="${w.num}" style="animation-delay:${i*40}ms"><td class="num-cell">${w.num}</td><td class="topic-cell${[...(w.slides||[]),...(w.praktikum||[]),...(w.lain||[])].some(x=>x.type==='link')?' expandable':''}">${highlight(w.topic, state.query.trim())}${[...(w.slides||[]),...(w.praktikum||[]),...(w.lain||[])].some(x=>x.type==='link')?`<span class="exp-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></span>`:''}</td>
            <td>${renderItems(w.slides)}</td><td>${renderItems(w.praktikum)}</td><td>${renderItems(w.lain)}</td></tr>`
       ).join('')}</tbody>
@@ -957,7 +958,7 @@ function renderMobileCards(rows){
   return splitSections(rows).map(sec => `
     <div class="section-divider"><span class="section-divider-label">${sec.label}</span><div class="section-divider-line"></div></div>
     ${sec.rows.map((w,i) => w.exam
-      ? `<div class="exam-card" style="animation-delay:${i*40}ms">${w.exam}</div>`
+      ? `<div data-week="${w.num}" class="exam-card" style="animation-delay:${i*40}ms">${w.exam}</div>`
       : `<div data-week="${w.num}" class="week-card${state.query.trim()?' expanded':''}" style="animation-delay:${i*40}ms">
           <div class="week-card-header" onclick="toggleCard(this)">
             <span class="week-num">${w.num}</span>
@@ -991,6 +992,7 @@ function renderActive(){
     el.innerHTML = `<div class="desktop-table-wrap">${renderDesktopTable(rows)}</div><div class="mobile-week-list">${renderMobileCards(rows)}</div>`;
   }
   updateChipCounts(data);
+  document.dispatchEvent(new Event('portal:materials-rendered'));
 }
 
 /* ── CHIP COUNTS ── */
@@ -1284,6 +1286,6 @@ switchSemester('ganjil2026');
 })();
 </script>
 <dialog id="login-dialog" aria-labelledby="login-title"><button id="auth-close" class="icon-btn auth-close" type="button" aria-label="Tutup login">×</button><h2 id="login-title">Masuk ke Portal</h2><p id="login-description">Gunakan NPM dan password akun Jurnal Anda.</p><form id="portal-login-form"><div id="npm-fields"><label for="portal-npm">NPM / ID</label><input id="portal-npm" inputmode="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="64"></div><div id="password-fields" hidden><label for="portal-password">Password</label><input id="portal-password" type="password" autocomplete="current-password"></div><div id="confirm-fields" hidden><label for="portal-confirm">Konfirmasi password</label><input id="portal-confirm" type="password" autocomplete="new-password"></div><p id="login-error" role="alert" aria-live="polite"></p><button class="btn btn-accent" id="auth-submit" type="submit">Lanjut</button><button class="btn btn-ghost" id="auth-back" type="button" hidden>Ganti NPM</button></form></dialog>
-<script type="module" src="portal-auth.js?v=20261205-reminder"></script>
+<script type="module" src="portal-auth.js?v=20261206"></script>
 </body>
 </html>
