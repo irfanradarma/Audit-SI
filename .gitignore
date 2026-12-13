@@ -1,1 +1,13 @@
 UTS/
+
+# Local syllabus source and worksheet distribution copy.
+/Audit SI dengan TABK.mhtml
+/Externals/cisa-domain-4-5-case-quiz.html
+.env
+.env.*
+!.env.example
+/.claude/settings.local.json
+__pycache__/
+*.py[cod]
+/tmp/
+/.tmp-*/
