@@ -1,7 +1,7 @@
 import { createClient } from './vendor/supabase.js';
 import { authConfig } from './portal-auth-config.js';
 import { createAdminPortal } from './portal-admin.js?v=20261206';
-import { createPortalAssignments } from './portal-assignments.js?v=20261213';
+import { createPortalAssignments } from './portal-assignments.js?v=20261213-teams';
 
 const client = createClient(authConfig.url, authConfig.anonKey, {
   auth:{storageKey:'audit-si-portal-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
