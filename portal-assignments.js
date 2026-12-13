@@ -1,4 +1,4 @@
-import { governanceInstructions, governanceExample } from './portal-assignment-content.js?v=20261213-teams';
+import { governanceInstructions, governanceExample } from './portal-assignment-content.js?v=20261213-full-practices';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=value=>value?new Date(value).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'long',timeStyle:'short'})+' WIB':'Belum ditentukan';
