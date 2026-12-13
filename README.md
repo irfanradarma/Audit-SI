@@ -11,6 +11,7 @@ Repository ini adalah situs statis yang dipublikasikan langsung dari root melalu
 | `index.html` | Halaman utama dan pemilihan semester |
 | `semester-ganjil2026.js` | Agenda serta tautan materi Ganjil 2026 |
 | `portal-auth*`, `portal-admin*`, `portal-activity*` | Login, pengelolaan pengguna/log, dan bintang pertemuan |
+| `portal-assignments*`, `portal-assignment-content.js` | Tombol Tugas setelah login, konteks pribadi, upload laporan, dan monitoring admin |
 | `Slides/ganjil2026/` | Slide semester aktif, viewer HTML, dan gambar pendukung |
 | `Slides/2026/`, `Slides/` | Materi semester sebelumnya; tautan lama tetap berlaku |
 | `Externals/` | PDF, dataset, toolkit, dan COBIT core model explorer |
@@ -38,6 +39,8 @@ npm run test:browser
 ```
 
 Pengujian tersebut memakai Edge di Windows. Lihat `../supa/tests/README.md` untuk prasyarat. Untuk slide, periksa navigasi, gambar, dan unduhan PPTX; bila mengganti file dengan URL sama, perbarui cache-buster pada tautan yang sesuai.
+
+Menu Tugas: `npm run test:assignments` dari repository `supa`. Materi tugas pertama berada di `Externals/assignments/`; narasi organisasi diambil melalui RPC terautentikasi, tidak dibundel di JavaScript publik. Dokumentasi backend/seed ada di `../supa/docs/portal-assignments.md`.
 
 ## Aturan penyimpanan
 

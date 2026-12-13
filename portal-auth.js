@@ -1,6 +1,7 @@
 import { createClient } from './vendor/supabase.js';
 import { authConfig } from './portal-auth-config.js';
 import { createAdminPortal } from './portal-admin.js?v=20261206';
+import { createPortalAssignments } from './portal-assignments.js?v=20261213';
 
 const client = createClient(authConfig.url, authConfig.anonKey, {
   auth:{storageKey:'audit-si-portal-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
@@ -8,6 +9,7 @@ const client = createClient(authConfig.url, authConfig.anonKey, {
 const $=id=>document.getElementById(id);
 const dialog=$('login-dialog'),form=$('portal-login-form');
 const adminPortal=createAdminPortal(client);
+const assignments=createPortalAssignments(client);
 let step='npm',busy=false,profileRequest=0;
 function message(text){$('login-error').textContent=text;}
 const defaultSignup=document.createElement('button');defaultSignup.type='button';defaultSignup.id='auth-use-default';defaultSignup.className='btn btn-ghost';defaultSignup.textContent='Pakai password default';defaultSignup.hidden=true;form.append(defaultSignup);
@@ -44,10 +46,10 @@ form.addEventListener('submit',async e=>{
 async function showAccount(session){
   const request=++profileRequest;
   $('portal-login').disabled=!!session;
-  if(!session){adminPortal.setProfile(null);$('hero-login').hidden=false;$('portal-login').hidden=false;$('portal-name').hidden=true;$('portal-logout').hidden=true;$('portal-name').textContent='';return;}
+  if(!session){assignments.setProfile(null);adminPortal.setProfile(null);$('hero-login').hidden=false;$('portal-login').hidden=false;$('portal-name').hidden=true;$('portal-logout').hidden=true;$('portal-name').textContent='';return;}
   const {data,error}=await client.rpc('get_my_profile');
   if(request!==profileRequest)return;
-  if(error||!data){adminPortal.setProfile(null);$('portal-login').disabled=false;$('portal-logout').hidden=false;message('Profil belum dapat dimuat. Silakan keluar dan masuk kembali.');return;}
+  if(error||!data){assignments.setProfile(null);adminPortal.setProfile(null);$('portal-login').disabled=false;$('portal-logout').hidden=false;message('Profil belum dapat dimuat. Silakan keluar dan masuk kembali.');return;}
   const profile=Array.isArray(data)?data[0]:data;
   $('portal-name').textContent=profile.name||profile.npm||'Mahasiswa';
   $('portal-name').hidden=false;$('portal-login').hidden=true;$('portal-logout').hidden=false;
@@ -55,6 +57,7 @@ async function showAccount(session){
   let sessionKey=session.user.id;
   try{sessionKey=JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).session_id||sessionKey;}catch{}
   adminPortal.setProfile(profile,sessionKey);
+  assignments.setProfile(profile);
   if(dialog.open){dialog.close();reset();}
 }
 $('portal-logout').addEventListener('click',async()=>{
