@@ -1,7 +1,7 @@
 import { createClient } from './vendor/supabase.js';
 import { authConfig } from './portal-auth-config.js';
 import { createAdminPortal } from './portal-admin.js?v=20261206';
-import { createPortalAssignments } from './portal-assignments.js?v=20261213-full-practices';
+import { createPortalAssignments } from './portal-assignments.js?v=20261220-live1';
 
 const client = createClient(authConfig.url, authConfig.anonKey, {
   auth:{storageKey:'audit-si-portal-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
@@ -61,6 +61,7 @@ async function showAccount(session){
   if(dialog.open){dialog.close();reset();}
 }
 $('portal-logout').addEventListener('click',async()=>{
+  if(assignments.hasPending()&&!confirm('Ada perubahan yang belum terkonfirmasi server. Buat Backup draft bila perlu. Tetap keluar?'))return;
   $('portal-logout').disabled=true;
   try{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;await showAccount(null);}
   catch{ $('login-status').textContent='Gagal keluar. Coba kembali.'; }

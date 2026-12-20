@@ -19,6 +19,7 @@ Repository ini adalah situs statis yang dipublikasikan langsung dari root melalu
 | HTML/JSON lain di root | Aplikasi latihan dan materi lama yang memiliki URL tersendiri |
 | `vendor/` | Library browser yang disimpan lokal |
 | `docs/cisa-domain-1-3-resume-prototype.html` | Prototipe resume CISA Domain 1–3, editor, Excel, gambar, dan preview; belum pengumpulan resmi |
+| `portal-resume.js`, `docs/cisa-domain-1-3-resume.html` | Tugas 2 individu di menu Tugas; autosave server, preview, Excel/gambar dan monitoring admin |
 | `compiler_uts.py`, `requirements.txt`, notebook, Python di `Externals/` | Alat pemeliharaan lama; bukan proses build situs |
 
 Jurnal mahasiswa adalah aplikasi terpisah di repository `padjoh`, folder tetangga `../supa`, dengan domain https://jurnal.irfanradarma.my.id. Perubahan materi portal tidak perlu build React.

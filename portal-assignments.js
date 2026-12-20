@@ -1,4 +1,5 @@
 import { governanceInstructions, governanceExample } from './portal-assignment-content.js?v=20261213-full-practices';
+import { createPortalResume } from './portal-resume.js?v=20261220-live1';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=value=>value?new Date(value).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'long',timeStyle:'short'})+' WIB':'Belum ditentukan';
@@ -25,17 +26,18 @@ export function submissionFiles(s){
 export function createPortalAssignments(client){
   const $=id=>document.getElementById(id);
   let profile=null,tasks=[],epoch=0,loading=false,isAdmin=false,polling=false;
+  const resumes=createPortalResume(client,{getProfile:()=>profile,onSaved:(id,saved)=>{const task=tasks.find(t=>t.id===id);if(!task)return;task.submission=saved;const card=document.querySelector(`[data-task="${id}"]`);if(card)card.querySelector('summary').innerHTML=summary(task);badge();}});
   const contextRequests=new Map(),contexts=new Map(),pages=new Map(),pending=new Map(),editVersions=new Map(),progress=new Map(),busy=new Set();
   const button=document.createElement('button');button.id='portal-tasks';button.type='button';button.className='btn btn-ghost';button.hidden=true;
   button.innerHTML='Tugas <span class="tasks-bubble" hidden></span>';
   document.querySelector('.hero-actions').append(button);
   const workspace=document.createElement('section');workspace.id='tasks-workspace';workspace.hidden=true;
-  workspace.innerHTML=`<div class="tasks-heading"><div><h1>Tugas</h1><p id="tasks-subtitle">Tugas kelompok · Ganjil 2026</p></div><div class="tasks-heading-actions"><button class="btn btn-ghost" id="tasks-back">← Materi</button><button class="btn btn-ghost" id="tasks-reload">Muat ulang</button></div></div><p id="tasks-notice" class="tasks-notice" role="status" aria-live="polite"></p><div id="tasks-list"></div>`;
+  workspace.innerHTML=`<div class="tasks-heading"><div><h1>Tugas</h1><p id="tasks-subtitle">Tugas perkuliahan · Ganjil 2026</p></div><div class="tasks-heading-actions"><button class="btn btn-ghost" id="tasks-back">← Materi</button><button class="btn btn-ghost" id="tasks-reload">Muat ulang</button></div></div><p id="tasks-notice" class="tasks-notice" role="status" aria-live="polite"></p><div id="tasks-list"></div>`;
   document.body.insertBefore(workspace,document.querySelector('footer'));
 
   function notice(message,error=false){$('tasks-notice').textContent=message;$('tasks-notice').classList.toggle('error',error);}
   function badge(){
-    const count=isAdmin?0:tasks.filter(t=>!t.submission).length,bubble=button.querySelector('.tasks-bubble');
+    const count=isAdmin?0:tasks.filter(t=>t.kind==='resume'?(t.submission?.filled||0)<(t.submission?.total||125):!t.submission).length,bubble=button.querySelector('.tasks-bubble');
     bubble.hidden=!count;bubble.textContent=String(count);button.classList.toggle('has-pending',count>0);
     button.setAttribute('aria-label',count?`Tugas, ${count} belum dikumpulkan`:'Tugas');
   }
@@ -47,9 +49,10 @@ export function createPortalAssignments(client){
   }
   button.onclick=()=>{location.hash='/tugas';};
   $('tasks-back').onclick=()=>{history.pushState(null,'',location.pathname+location.search);route();window.dispatchEvent(new HashChangeEvent('hashchange'));};
-  $('tasks-reload').onclick=()=>{if(busy.size){notice('Tunggu hingga proses unggah selesai.');return;}if(workspace.querySelector('input[type=file]')&&[...workspace.querySelectorAll('input[type=file]')].some(f=>f.files.length)){notice('Masih ada file yang dipilih. Submit dahulu agar pilihan file tidak hilang.');return;}load();};
+  $('tasks-reload').onclick=()=>{if(resumes.hasPending()){notice('Masih ada resume yang belum tersimpan di server. Tunggu konfirmasi atau buat Backup draft di editor.');return;}if(busy.size){notice('Tunggu hingga proses unggah selesai.');return;}if(workspace.querySelector('input[type=file]')&&[...workspace.querySelectorAll('input[type=file]')].some(f=>f.files.length)){notice('Masih ada file yang dipilih. Submit dahulu agar pilihan file tidak hilang.');return;}load();};
   window.addEventListener('hashchange',route);
   function summary(task){
+    if(task.kind==='resume')return resumes.summary(task,isAdmin);
     const closed=dueIsClosed(task);
     return `<span><span class="task-summary-title">${esc(task.title)}</span><span class="task-summary-meta"><span>Deadline: ${esc(fmt(task.due_at))}</span>${task.team?`<span>${esc(task.team.class)} · ${esc(task.team.label)}</span>`:''}${task.variant?`<span>Varian ${task.variant}</span>`:''}${isAdmin?`<span>${task.published?'Terbit':'Draft'}</span>`:''}</span></span><span class="task-summary-side"><span class="task-status ${task.submission?'done':closed?'closed':'pending'}">${isAdmin?'Kelola tugas':task.submission?'Sudah submit':closed?'Belum submit · ditutup':'Belum submit'}</span><span class="task-chevron" aria-hidden="true">⌄</span></span>`;
   }
@@ -75,6 +78,7 @@ export function createPortalAssignments(client){
   }
   function render(){
     $('tasks-list').innerHTML=tasks.map(task=>`<details class="task-card" data-task="${task.id}"><summary>${summary(task)}</summary><div class="task-body">${teamHtml(task)}<div class="task-tabs" role="tablist" aria-label="Bagian tugas">${[['instructions','Instruksi'],['context','Konteks organisasi'],['example','Contoh PDF'],['submit',isAdmin?'Submission & pengaturan':'Submit laporan']].map(([key,title],i)=>`<button type="button" role="tab" data-tab="${key}" id="tab-${key}-${task.id}" aria-controls="panel-${key}-${task.id}" aria-selected="${i===0}" tabindex="${i===0?0:-1}">${title}</button>`).join('')}</div><section class="task-panel" role="tabpanel" id="panel-instructions-${task.id}" aria-labelledby="tab-instructions-${task.id}" data-panel="instructions">${task.slug==='it-governance-improvement'?governanceInstructions:`<p>${esc(task.description)}</p>`}</section><section class="task-panel" role="tabpanel" id="panel-context-${task.id}" aria-labelledby="tab-context-${task.id}" data-panel="context" hidden><div data-context><p>Memuat konteks organisasi…</p></div></section><section class="task-panel" role="tabpanel" id="panel-example-${task.id}" aria-labelledby="tab-example-${task.id}" data-panel="example" hidden>${task.slug==='it-governance-improvement'?governanceExample:'<p>Contoh belum tersedia.</p>'}</section><section class="task-panel" role="tabpanel" id="panel-submit-${task.id}" aria-labelledby="tab-submit-${task.id}" data-panel="submit" hidden>${isAdmin?adminHtml(task):uploadHtml(task)}</section></div></details>`).join('');
+    for(const task of tasks.filter(t=>t.kind==='resume')){const card=$('tasks-list').querySelector(`[data-task="${task.id}"]`);card.innerHTML=`<summary>${summary(task)}</summary>`+resumes.body(task,isAdmin);}
     badge();
   }
   async function load(){
@@ -112,6 +116,7 @@ export function createPortalAssignments(client){
   }
 
   async function adminProgress(card){
+    const resumeTask=tasks.find(t=>t.id===card.dataset.task);if(resumeTask?.kind==='resume')return resumes.progress(card,resumeTask);
     const ticket=epoch,task=tasks.find(t=>t.id===card.dataset.task),cls=card.querySelector('[data-class]').value,target=card.querySelector('[data-progress]');target.textContent='Memuat daftar submission…';
     try{const {data,error}=await client.rpc('admin_portal_assignment_progress',{p_assignment_id:card.dataset.task,p_class:cls||null});if(error)throw error;if(ticket!==epoch||!card.isConnected||card.querySelector('[data-class]').value!==cls)return;
       const students=data.students||[],rows=isTeam(task)?data.teams||[]:students;
@@ -120,12 +125,14 @@ export function createPortalAssignments(client){
     }catch(error){if(ticket===epoch)target.textContent='Gagal memuat: '+error.message;}
   }
   function selectTab(card,key){
+    if(key==='resume')resumes.open(card,tasks.find(t=>t.id===card.dataset.task));
     card.querySelectorAll('[data-tab]').forEach(b=>{const yes=b.dataset.tab===key;b.setAttribute('aria-selected',String(yes));b.tabIndex=yes?0:-1;});
     card.querySelectorAll('[data-panel]').forEach(p=>{p.hidden=p.dataset.panel!==key;});
     if(key==='context')context(card);if(key==='submit'&&isAdmin)adminProgress(card);
   }
   workspace.addEventListener('click',async event=>{
     const card=event.target.closest('[data-task]');if(!card)return;
+    const currentTask=tasks.find(t=>t.id===card.dataset.task);if(currentTask?.kind==='resume'&&resumes.click(event,card,currentTask))return;
     const tab=event.target.closest('[data-tab]');if(tab){selectTab(card,tab.dataset.tab);return;}
     if(event.target.closest('[data-context-retry]')){context(card);return;}
     const page=event.target.closest('[data-page]');if(page){const data=contexts.get(card.dataset.task);if(!data)return;pages.set(card.dataset.task,Math.min(data.sections.length-1,Math.max(0,(pages.get(card.dataset.task)||0)+Number(page.dataset.page))));card.querySelector('[data-context]').innerHTML=caseHtml(tasks.find(t=>t.id===card.dataset.task),data);card.querySelector('.case-page').scrollIntoView({block:'nearest'});return;}
@@ -168,10 +175,10 @@ export function createPortalAssignments(client){
     }}
     finally{busy.delete(task.id);if(ticket===epoch)submit.disabled=(dueIsClosed(task)&&!pending.has(task.id))||(isTeam(task)&&!task.team);}
   });
-  window.addEventListener('beforeunload',event=>{if(busy.size){event.preventDefault();event.returnValue='';}});
+  window.addEventListener('beforeunload',event=>{if(busy.size||resumes.hasPending()){event.preventDefault();event.returnValue='';}});
   setInterval(()=>{if(!profile||document.hidden)return;for(const task of tasks){if(!dueIsClosed(task))continue;const card=$('tasks-list').querySelector(`[data-task="${task.id}"]`);if(card){card.querySelector('summary').innerHTML=summary(task);card.querySelectorAll('[data-upload] input').forEach(e=>e.disabled=true);const retry=card.querySelector('[data-upload] button');if(retry)retry.disabled=!pending.has(task.id);}}},30000);
-  return {setProfile(next){
+  return {hasPending(){return resumes.hasPending()||busy.size>0;},setProfile(next){
     if(profile?.id===next?.id&&Boolean(profile?.is_admin)===Boolean(next?.is_admin))return;
-    epoch++;profile=next;isAdmin=Boolean(next?.is_admin);tasks=[];contexts.clear();pages.clear();pending.clear();progress.clear();contextRequests.clear();busy.clear();editVersions.clear();loading=false;polling=false;$('tasks-list').replaceChildren();notice('');button.hidden=!next;badge();route();if(next&&!loading)load();
+    resumes.dispose();epoch++;profile=next;isAdmin=Boolean(next?.is_admin);tasks=[];contexts.clear();pages.clear();pending.clear();progress.clear();contextRequests.clear();busy.clear();editVersions.clear();loading=false;polling=false;$('tasks-list').replaceChildren();notice('');button.hidden=!next;badge();route();if(next&&!loading)load();
   }};
 }

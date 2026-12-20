@@ -39,4 +39,7 @@ template=template.replace('/*__EXCEL_TEMPLATE__*/',json.dumps(base64.b64encode(x
 template=template.replace('/*__XLSX_LIBRARY__*/',(ROOT/'vendor/xlsx.full.min.js').read_text(encoding='utf-8').replace('</script','<\\/script'))
 template=template.replace('/*__EXTRAS__*/',(ROOT/'scripts/generators/cisa-resume-extras.js').read_text(encoding='utf-8') if (ROOT/'scripts/generators/cisa-resume-extras.js').exists() else '')
 output.write_text(template,encoding='utf-8')
+live=template.replace("const KEY='audit-si-cisa-resume-d1-d3-prototype-v1'","const KEY='audit-si-cisa-resume-live-'+new URLSearchParams(location.search).get('assignment')+'-'+new URLSearchParams(location.search).get('student')")
+live=live.replace('\nboot();','\n'+(ROOT/'scripts/generators/cisa-resume-live.js').read_text(encoding='utf-8'))
+(ROOT/'docs/cisa-domain-1-3-resume.html').write_text(live,encoding='utf-8')
 print(json.dumps({'output':str(output),'domains':[{ 'domain':d['id'],'chapters':len(d['chapters']),'editableSections':sum(len(c['sections']) for c in d['chapters'])} for d in domains]}))
