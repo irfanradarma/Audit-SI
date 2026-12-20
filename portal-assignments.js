@@ -1,5 +1,5 @@
 import { governanceInstructions, governanceExample } from './portal-assignment-content.js?v=20261213-full-practices';
-import { createPortalResume } from './portal-resume.js?v=20261220-live1';
+import { createPortalResume } from './portal-resume.js?v=20261220-deadline2';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=value=>value?new Date(value).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'long',timeStyle:'short'})+' WIB':'Belum ditentukan';
